@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SNAKE ARCADE — DFA &amp; Retro Music Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="crt-scanlines" aria-hidden="true"></div>
+
+  <div class="arcade-shell">
+    <!-- ==================== TOP ARCADE HEADER ==================== -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-badge">ARCADE EDITION</div>
+        <h1 class="brand-title">SNAKE <span class="accent-cyan">DFA</span></h1>
+      </div>
+
+      <div class="header-status-group">
+        <!-- DFA Live State Pill -->
+        <div class="dfa-pill" id="dfa-pill" title="Status Deterministic Finite Automaton saat ini">
+          <span class="dfa-dot" id="dfa-dot"></span>
+          <span class="dfa-code" id="dfa-code">S0</span>
+          <span class="dfa-sep">•</span>
+          <span class="dfa-label" id="dfa-label">MENU</span>
+          <span class="dfa-sep">•</span>
+          <span class="dfa-music-rule" id="dfa-music-rule">Pilih Lagu</span>
+        </div>
+
+        <!-- Ikon Musik pada Header (terlihat di Menu & Area Permainan) -->
+        <button
+          type="button"
+          id="btn-header-music-icon"
+          class="music-header-btn"
+          title="Fokus / Tampilkan Panel Music Player"
+          aria-label="Ikon Music Player"
+        >
+          <span class="music-note-anim" id="header-music-icon" aria-hidden="true">♪</span>
+          <span class="mini-eq" id="header-mini-eq" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </span>
+          <span class="music-header-text" id="header-track-short">Music Ready</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN TWO-COLUMN CABINET ==================== -->
+    <main class="cabinet-grid">
+      <!-- LEFT/CENTER COLUMN: MENU & GAMEPLAY STAGE (NEVER COVERED BY MUSIC PANEL) -->
+      <section class="game-stage-card" aria-label="Area Permainan Snake">
+        <!-- SCREEN S0: MAIN MENU -->
+        <div id="screen-menu" class="stage-view active">
+          <div class="menu-hero">
+            <div class="menu-top-icons">
+              <span class="arcade-chip">TBO • DETERMINISTIC FINITE AUTOMATON</span>
+              <button
+                type="button"
+                id="btn-menu-music-shortcut"
+                class="menu-music-icon-btn"
+                title="Pilih atau atur musik di panel Music Player"
+              >
+                <span class="icon-disc" id="menu-music-disc" aria-hidden="true">♫</span>
+                <span>PILIH MUSIK</span>
+              </button>
+            </div>
+
+            <div class="menu-logo-box">
+              <div class="pixel-snake-art" aria-hidden="true">
+                <span class="seg head"></span>
+                <span class="seg body"></span>
+                <span class="seg body"></span>
+                <span class="seg body"></span>
+                <span class="seg tail"></span>
+                <span class="pixel-apple"></span>
+              </div>
+              <h2 class="menu-title">NEON SNAKE</h2>
+              <p class="menu-subtitle">
+                Pilih soundtrack retro favoritmu di panel Music Player, lalu tekan <strong>START GAME</strong>!
+              </p>
+            </div>
+
+            <!-- Menu Speed & Mode Selector -->
+            <div class="menu-options-row">
+              <div class="option-group">
+                <span class="option-label">KECEPATAN ULAR</span>
+                <div class="speed-pills" role="group" aria-label="Pilih Kecepatan">
+                  <button type="button" class="speed-btn" data-speed="145">CHILL</button>
+                  <button type="button" class="speed-btn active" data-speed="110">NORMAL</button>
+                  <button type="button" class="speed-btn" data-speed="78">TURBO</button>
+                </div>
+              </div>
+              <div class="option-group">
+                <span class="option-label">HIGH SCORE</span>
+                <div class="highscore-box" id="menu-highscore">0000</div>
+              </div>
+            </div>
+
+            <div class="menu-cta-row">
+              <button type="button" id="btn-start-game" class="arcade-btn arcade-btn-primary">
+                <span>▶</span> START GAME
+              </button>
+            </div>
+
+            <!-- DFA State Map Summary -->
+            <div class="dfa-map-card" aria-label="Hubungan DFA dan Musik">
+              <div class="dfa-map-title">DFA MUSIC STATE MACHINE (Q = {S0, S1, S2, S3})</div>
+              <div class="dfa-nodes-grid">
+                <div class="dfa-node active" data-state-card="S0">
+                  <span class="node-id">S0</span>
+                  <span class="node-name">Menu</span>
+                  <span class="node-desc">Pilih Lagu</span>
+                </div>
+                <div class="dfa-node" data-state-card="S1">
+                  <span class="node-id">S1</span>
+                  <span class="node-name">Playing</span>
+                  <span class="node-desc">Musik Diputar</span>
+                </div>
+                <div class="dfa-node" data-state-card="S2">
+                  <span class="node-id">S2</span>
+                  <span class="node-name">Paused</span>
+                  <span class="node-desc">Musik Dijeda</span>
+                </div>
+                <div class="dfa-node" data-state-card="S3">
+                  <span class="node-id">S3</span>
+                  <span class="node-name">Game Over</span>
+                  <span class="node-desc">Musik Berhenti</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN S1 / S2 / S3: GAMEPLAY AREA -->
+        <div id="screen-game" class="stage-view">
+          <!-- Game Area Top HUD (includes Music Icon on gameplay screen) -->
+          <div class="game-hud">
+            <div class="hud-stats">
+              <div class="hud-box">
+                <span class="hud-label">SCORE</span>
+                <span class="hud-value" id="hud-score">0000</span>
+              </div>
+              <div class="hud-box">
+                <span class="hud-label">BEST</span>
+                <span class="hud-value accent-gold" id="hud-best">0000</span>
+              </div>
+              <div class="hud-box">
+                <span class="hud-label">LENGTH</span>
+                <span class="hud-value accent-cyan" id="hud-length">03</span>
+              </div>
+            </div>
+
+            <div class="hud-controls">
+              <!-- Ikon Musik pada Area Permainan -->
+              <button
+                type="button"
+                id="btn-game-music-icon"
+                class="hud-music-chip"
+                title="Klik untuk ON/OFF atau lihat Music Player"
+                aria-label="Ikon Musik di Area Permainan"
+              >
+                <span class="hud-music-symbol" id="game-music-icon" aria-hidden="true">🎵</span>
+                <span class="hud-music-title" id="game-hud-song">Pixel Quest Overdrive</span>
+              </button>
+
+              <button type="button" id="btn-pause-resume" class="arcade-btn arcade-btn-warn btn-sm">
+                ⏸ PAUSE
+              </button>
+              <button type="button" id="btn-back-menu" class="arcade-btn arcade-btn-ghost btn-sm">
+                MENU
+              </button>
+            </div>
+          </div>
+
+          <!-- Snake Game Canvas Board -->
+          <div class="board-frame">
+            <canvas
+              id="snake-canvas"
+              width="520"
+              height="520"
+              aria-label="Papan Permainan Snake"
+            ></canvas>
+
+            <!-- S2 PAUSED OVERLAY (hanya di atas canvas saat paused, tidak menutupi Music Player) -->
+            <div id="overlay-paused" class="board-overlay hidden" role="dialog" aria-label="Game Dijeda">
+              <div class="overlay-card">
+                <div class="overlay-badge">STATE S2 • PAUSED</div>
+                <h3 class="overlay-title">GAME PAUSED</h3>
+                <p class="overlay-sub">Musik dijeda sementara. Anda tetap bisa ganti lagu di panel kanan.</p>
+                <div class="overlay-actions">
+                  <button type="button" id="btn-resume-game" class="arcade-btn arcade-btn-primary">
+                    ▶ RESUME
+                  </button>
+                  <button type="button" id="btn-restart-from-pause" class="arcade-btn arcade-btn-secondary">
+                    ↻ RESTART
+                  </button>
+                  <button type="button" id="btn-menu-from-pause" class="arcade-btn arcade-btn-ghost">
+                    MAIN MENU
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- S3 GAME OVER OVERLAY -->
+            <div id="overlay-gameover" class="board-overlay hidden" role="dialog" aria-label="Game Over">
+              <div class="overlay-card gameover">
+                <div class="overlay-badge danger">STATE S3 • GAME OVER</div>
+                <h3 class="overlay-title danger">GAME OVER</h3>
+                <p class="overlay-score">SKOR AKHIR: <strong id="final-score">0</strong></p>
+                <p class="overlay-sub">Musik dihentikan otomatis sesuai aturan DFA (S3).</p>
+                <div class="overlay-actions">
+                  <button type="button" id="btn-restart-game" class="arcade-btn arcade-btn-primary">
+                    ↻ PLAY AGAIN
+                  </button>
+                  <button type="button" id="btn-menu-from-gameover" class="arcade-btn arcade-btn-ghost">
+                    MAIN MENU
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls Footer + Mobile D-Pad -->
+          <div class="game-footer">
+            <div class="key-hints">
+              <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> / <kbd>WASD</kbd> Gerak</span>
+              <span><kbd>P</kbd> / <kbd>Space</kbd> Pause/Resume</span>
+              <span><kbd>M</kbd> Music On/Off</span>
+            </div>
+
+            <div class="dpad-mobile" aria-label="Kontrol Arah Sentuh">
+              <button type="button" class="dpad-btn up" data-dir="UP" aria-label="Atas">▲</button>
+              <div class="dpad-mid">
+                <button type="button" class="dpad-btn left" data-dir="LEFT" aria-label="Kiri">◀</button>
+                <button type="button" class="dpad-btn down" data-dir="DOWN" aria-label="Bawah">▼</button>
+                <button type="button" class="dpad-btn right" data-dir="RIGHT" aria-label="Kanan">▶</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOG TRANSISI DFA (tampil di bawah area menu / permainan, tidak menutupi board) -->
+        <div class="dfa-log-card" aria-label="Log Transisi DFA">
+          <div class="dfa-log-header">
+            <div class="dfa-log-title-group">
+              <span class="dfa-log-dot" aria-hidden="true"></span>
+              <h3 class="dfa-log-title">LOG TRANSISI DFA (δ)</h3>
+              <span class="dfa-log-count" id="dfa-log-count">1</span>
+            </div>
+            <button
+              type="button"
+              id="btn-clear-dfa-log"
+              class="dfa-log-clear-btn"
+              title="Bersihkan riwayat log transisi"
+            >
+              CLEAR
+            </button>
+          </div>
+          <ul class="dfa-log-list" id="dfa-log-list" aria-live="polite">
+            <!-- Diisi dinamis oleh script.js -->
+          </ul>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: RETRO ARCADE MUSIC PLAYER PANEL -->
+      <aside class="music-player-panel" id="music-player-panel" aria-label="Panel Music Player">
+        <div class="player-bezel">
+          <!-- Panel Header & Music On/Off -->
+          <div class="player-header">
+            <div class="player-title-wrap">
+              <span class="player-led" id="player-led"></span>
+              <div>
+                <h2 class="player-heading">ARCADE JUKEBOX</h2>
+                <span class="player-subheading">MUSIC PLAYER • DFA SYNC</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              id="btn-music-toggle"
+              class="power-toggle-btn is-on"
+              aria-pressed="true"
+              title="Aktifkan atau matikan musik (M)"
+            >
+              <span class="power-dot"></span>
+              <span id="music-toggle-text">MUSIC ON</span>
+            </button>
+          </div>
+
+          <!-- Now Playing LCD Screen + Animation -->
+          <div class="now-playing-screen" id="now-playing-screen">
+            <div class="now-playing-top">
+              <div class="cassette-icon" id="cassette-icon" aria-hidden="true">
+                <span class="vinyl-ring"></span>
+                <span class="vinyl-note">♪</span>
+              </div>
+
+              <div class="track-meta">
+                <div class="track-status-row">
+                  <span class="track-theme-tag" id="now-theme">RETRO 8-BIT</span>
+                  <span class="playback-badge" id="playback-badge">READY</span>
+                </div>
+                <div class="now-title-marquee">
+                  <div class="now-title" id="now-title">Pixel Quest Overdrive</div>
+                </div>
+                <div class="now-artist" id="now-artist">Arcade Synth Lab</div>
+              </div>
+
+              <!-- Equalizer Animation -->
+              <div class="eq-visualizer" id="eq-visualizer" aria-hidden="true">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+              </div>
+            </div>
+
+            <!-- Progress & Time -->
+            <div class="progress-wrap">
+              <span class="time-text" id="time-current">0:00</span>
+              <div class="progress-bar-bg" id="progress-bar-bg" title="Klik untuk lompat posisi lagu">
+                <div class="progress-bar-fill" id="progress-bar-fill"></div>
+              </div>
+              <span class="time-text" id="time-duration">0:00</span>
+            </div>
+          </div>
+
+          <!-- Transport Controls: Prev, Play, Pause, Next -->
+          <div class="transport-controls" role="group" aria-label="Kontrol Pemutar Musik">
+            <button type="button" id="btn-prev-track" class="ctrl-btn" title="Lagu Sebelumnya" aria-label="Previous Track">
+              ⏮<span>PREV</span>
+            </button>
+            <button type="button" id="btn-play-track" class="ctrl-btn ctrl-play" title="Putar Lagu" aria-label="Play">
+              ▶<span>PLAY</span>
+            </button>
+            <button type="button" id="btn-pause-track" class="ctrl-btn ctrl-pause" title="Jeda Lagu" aria-label="Pause">
+              ⏸<span>PAUSE</span>
+            </button>
+            <button type="button" id="btn-next-track" class="ctrl-btn" title="Lagu Berikutnya" aria-label="Next Track">
+              ⏭<span>NEXT</span>
+            </button>
+          </div>
+
+          <!-- Volume Slider -->
+          <div class="volume-row">
+            <button type="button" id="btn-mute-icon" class="vol-icon-btn" title="Mute / Unmute" aria-label="Mute Volume">
+              🔊
+            </button>
+            <label for="volume-slider" class="vol-label">VOL</label>
+            <input
+              type="range"
+              id="volume-slider"
+              class="volume-slider"
+              min="0"
+              max="100"
+              value="75"
+              aria-label="Pengaturan Volume"
+            />
+            <span class="vol-value" id="volume-value">75%</span>
+          </div>
+
+          <!-- Playlist Header + Upload Music -->
+          <div class="playlist-header">
+            <span class="playlist-label">DAFTAR LAGU (<span id="track-count">5</span>)</span>
+            <label for="upload-music-input" class="upload-btn" title="Unggah file audio dari perangkat Anda (.mp3, .wav, .ogg, .m4a)">
+              <span>⬆</span> UPLOAD MUSIC
+            </label>
+            <input
+              type="file"
+              id="upload-music-input"
+              accept="audio/*"
+              multiple
+              class="sr-only"
+            />
+          </div>
+
+          <!-- Track List -->
+          <ul class="track-list" id="track-list" aria-label="Daftar Pilihan Lagu">
+            <!-- Diisi dinamis oleh script.js -->
+          </ul>
+
+          <div class="player-footnote" id="player-footnote">
+            Audio instrumental original siap diputar • Support upload MP3/WAV/OGG
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Single Shared Audio Element: Menjamin tidak pernah ada dua lagu diputar bersamaan -->
+  <audio id="game-audio" preload="auto" loop></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
